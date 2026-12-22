@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>🔎 Mažoji Detektyvė</title>
+    <link rel="stylesheet" href="../shared/tailwind.min.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/common.css?v=3">
+    <script src="../shared/common.js?v=3"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #1e1b4b;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(253, 224, 71, 0.9) 0 2px, transparent 3px),
+                radial-gradient(circle at 80% 12%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+                radial-gradient(circle at 65% 85%, rgba(253, 224, 71, 0.8) 0 2px, transparent 3px),
+                radial-gradient(circle at 30% 90%, rgba(255, 255, 255, 0.8) 0 2px, transparent 3px),
+                linear-gradient(180deg, #312e81 0%, #1e1b4b 100%);
+        }
+        .story-word {
+            display: inline-block;
+            padding: 0.05em 0.14em;
+            margin: 0.08em 0.02em;
+            border-radius: 0.35em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s, opacity 0.2s;
+        }
+        .story-word.next-word {
+            background-color: #fef08a;
+            box-shadow: 0 0 0 3px #facc15;
+            transform: scale(1.08);
+        }
+        .story-word.read-word { background-color: #dcfce7; }
+        .story-word.waiting-word { opacity: 0.55; }
+        .option-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .clue-slot { transition: transform 0.3s, opacity 0.3s; }
+        .clue-earned { transform: scale(1.25) rotate(-6deg); }
+        @media (prefers-color-scheme: dark) {
+            #app {
+                background-color: #0f172a !important;
+                border-color: #475569 !important;
+                color: #f1f5f9 !important;
+            }
+            .story-box { background-color: rgba(30, 41, 59, 0.85) !important; border-color: #475569 !important; }
+            .story-word.next-word { background-color: #713f12; box-shadow: 0 0 0 3px #eab308; }
+            .story-word.read-word { background-color: #14532d; }
+            .option-btn {
+                background-color: #1e293b !important;
+                border-color: #475569 !important;
+                color: #f8fafc !important;
+                box-shadow: 0 5px 0 #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen max-h-screen flex items-center justify-center p-2 sm:p-4 overflow-hidden transition-colors duration-200">
+    <div id="app" class="w-full max-w-2xl bg-amber-50 backdrop-blur-md rounded-3xl shadow-xl flex flex-col relative border-4 border-amber-300 overflow-hidden max-h-full"></div>
+
+    <script>
+        // Istorija: kiekvienoje scenoje atsakymai prasideda vienodai,
+        // todėl atspėti pagal pirmas raides nepavyksta — reikia perskaityti iki galo.
+        const SCENES = [
+            {
+                emoji: "🌙🔎",
+                text: "Ūla žiūri pro langą. Viena žvaigždė dingo iš dangaus!",
+                question: "Kas dingo iš dangaus?",
+                options: ["žvaigždė", "žvaigždės", "žvaigždę"],
+                correct: 0,
+                clue: null,
+                praise: "Taip! Dingo viena žvaigždė. Byla prasideda!"
+            },
+            {
+                emoji: "🐾❄️",
+                text: "Ant sniego matosi katės pėdsakai. Jie veda prie eglutės.",
+                question: "Kur veda pėdsakai?",
+                options: ["prie eglutės", "prie eglės", "prie eglutę"],
+                correct: 0,
+                clue: null,
+                praise: "Puiku! Pėdsakai veda prie eglutės."
+            },
+            {
+                emoji: "🎄🔑",
+                text: "Po eglute guli mažas raktelis. Jis blizga kaip ledas.",
+                question: "Kas guli po eglute?",
+                options: ["raktelis", "raktas", "raktinė"],
+                correct: 0,
+                clue: "🔑",
+                praise: "Radai raktelį! Pirmas įkaltis tavo."
+            },
+            {
+                emoji: "🌳🚪",
+                text: "Raktelis tinka mažoms durelėms medžio kamiene.",
+                question: "Kam tinka raktelis?",
+                options: ["durelėms", "durims", "durelės"],
+                correct: 0,
+                clue: null,
+                praise: "Teisingai! Mažoms durelėms kamiene."
+            },
+            {
+                emoji: "✉️⭐",
+                text: "Už durelių Ūla randa laišką. Laiške parašyta: „Žvaigždė miega pas pelėdą.“",
+                question: "Pas ką miega žvaigždė?",
+                options: ["pas pelėdą", "pas pelėdžiuką", "pas pelę"],
+                correct: 0,
+                clue: "✉️",
+                praise: "Laiškas rastas! Žvaigždė miega pas pelėdą."
+            },
+            {
+                emoji: "🦉🌳",
+                text: "Pelėda gyvena aukštame ąžuole. Ūla lipa kopėčiomis.",
+                question: "Kur gyvena pelėda?",
+                options: ["aukštame ąžuole", "aukštame ąžuolyne", "aukštą ąžuolą"],
+                correct: 0,
+                clue: null,
+                praise: "Taip! Pelėda gyvena aukštame ąžuole."
+            },
+            {
+                emoji: "🦉☕",
+                text: "Ąžuolo drevėje šilta ir jauku. Pelėda geria arbatą.",
+                question: "Ką geria pelėda?",
+                options: ["arbatą", "arbata", "arbatos"],
+                correct: 0,
+                clue: "🦉",
+                praise: "Pelėda geria arbatą. Jūs jau draugės!"
+            },
+            {
+                emoji: "🪺⭐",
+                text: "„Žvaigždė pavargo šviesti“, – sako pelėda. „Ji ilsisi mano lizde.“",
+                question: "Kur ilsisi žvaigždė?",
+                options: ["lizde", "lizdas", "lizdą"],
+                correct: 0,
+                clue: null,
+                praise: "Žvaigždė ilsisi pelėdos lizde."
+            },
+            {
+                emoji: "⭐🌌",
+                text: "Ūla pažada žvaigždei atostogas. Žvaigždė šypsosi ir kyla į dangų.",
+                question: "Kur kyla žvaigždė?",
+                options: ["į dangų", "į dangaus", "į danguje"],
+                correct: 0,
+                clue: null,
+                praise: "Žvaigždė kyla į dangų!"
+            },
+            {
+                emoji: "⭐🎉",
+                text: "Dabar žvaigždė šviečia dar ryškiau. Ūla užrašo: „Byla išspręsta!“",
+                question: "Ką užrašo Ūla?",
+                options: ["„Byla išspręsta!“", "„Bylą išspręsta!“", "„Bylos išspręsta!“"],
+                correct: 0,
+                clue: "⭐",
+                praise: "Byla išspręsta! Tu tikra detektyvė!"
+            }
+        ];
+
+        const CLUE_ICONS = ["🔑", "✉️", "🦉", "⭐"];
+        // Pirmose scenose žodžius liesti iš eilės būtina, vėliau — tik jei nori.
+        const SWEEP_REQUIRED_SCENES = 6;
+
+        let state = {
+            sceneIndex: 0,
+            score: 0,
+            streak: 0,
+            firstTry: true,
+            waiting: false,
+            wordsRead: 0,
+            optionsUnlocked: false,
+            clues: [],
+            optionsOrder: []
+        };
+
+        const appEl = document.getElementById('app');
+
+        function currentScene() { return SCENES[state.sceneIndex]; }
+        function sceneWords() { return currentScene().text.split(/\s+/); }
+        function sweepRequired() { return state.sceneIndex < SWEEP_REQUIRED_SCENES; }
+
+        function renderClues() {
+            return CLUE_ICONS.map(function (icon) {
+                const earned = state.clues.indexOf(icon) !== -1;
+                return '<span class="clue-slot ' + (earned ? 'clue-earned' : 'opacity-30 grayscale') + ' text-2xl sm:text-3xl">' + icon + '</span>';
+            }).join('');
+        }
+
+        function renderStartScreen() {
+            clearGameTimers();
+            state = {
+                sceneIndex: 0, score: 0, streak: 0, firstTry: true, waiting: false,
+                wordsRead: 0, optionsUnlocked: false, clues: [], optionsOrder: []
+            };
+            appEl.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
+                    <div class="text-6xl sm:text-7xl mb-2 bounce-anim">🔎⭐</div>
+                    <h1 class="text-2xl sm:text-4xl font-black mb-2">${_col('Mažoji Detektyvė')}</h1>
+                    <p class="text-base sm:text-xl font-bold opacity-80 mb-1">${_col('Dingusi žvaigždė')}</p>
+                    <p class="text-sm sm:text-base font-bold opacity-70 max-w-md mb-5">
+                        ${_col('Perskaityk istoriją, paliesk žodžius iš eilės ir atsakyk į klausimą. Surink visus įkalčius!')}
+                    </p>
+                    <div class="flex gap-3 mb-6">${renderClues()}</div>
+                    <button onclick="startGame()" class="min-h-[56px] px-8 py-3 bg-amber-400 text-amber-950 text-xl sm:text-2xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 transition-all">
+                        ▶️ ${_col('Pradėti bylą')}
+                    </button>
+                </div>`;
+        }
+
+        function startGame() {
+            getAudioCtx();
+            state.sceneIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.clues = [];
+            renderScene();
+        }
+
+        function renderScene() {
+            const scene = currentScene();
+            state.firstTry = true;
+            state.waiting = false;
+            state.wordsRead = 0;
+            state.optionsUnlocked = false;
+            state.optionsOrder = shuffle(scene.options.map(function (text, idx) {
+                return { text: text, isCorrect: idx === scene.correct };
+            }));
+
+            const wordsHtml = sceneWords().map(function (word, idx) {
+                return '<span id="word-' + idx + '" class="story-word ' +
+                    (idx === 0 ? 'next-word' : 'waiting-word') +
+                    '" onclick="tapWord(' + idx + ')">' + _col(word) + '</span>';
+            }).join(' ');
+
+            const optionsHtml = state.optionsOrder.map(function (opt, idx) {
+                return '<button id="opt-' + idx + '" disabled onclick="handleAnswer(' + idx + ', this)" ' +
+                    'class="option-btn min-h-[56px] w-full px-4 py-3 bg-white text-slate-800 text-lg sm:text-2xl font-black rounded-3xl border-2 border-b-[6px] border-amber-300 shadow-lg active:translate-y-1 transition-all">' +
+                    _col(opt.text) + '</button>';
+            }).join('');
+
+            appEl.innerHTML = `
+                ${renderTopBar({ score: state.score, current: state.sceneIndex + 1, total: SCENES.length, streak: state.streak, theme: 'amber' })}
+                <div class="flex-1 flex flex-col items-center p-3 sm:p-5 overflow-y-auto">
+                    <div class="text-5xl sm:text-6xl my-1 sm:my-2">${scene.emoji}</div>
+                    <div class="flex gap-2 mb-2">${renderClues()}</div>
+                    <div class="story-box w-full bg-white/85 border-2 border-amber-200 rounded-3xl px-3 py-3 sm:px-5 sm:py-4 shadow-inner">
+                        <p class="text-xl sm:text-3xl font-black leading-snug text-center">${wordsHtml}</p>
+                    </div>
+                    <p id="sweep-hint" class="text-sm sm:text-base font-bold opacity-70 mt-2 text-center">
+                        👆 ${_col(sweepRequired() ? 'Paliesk žodžius iš eilės ir perskaityk visą tekstą' : 'Perskaityk visą tekstą — gali liesti žodžius iš eilės')}
+                    </p>
+                    ${sweepRequired() ? '' : `
+                    <button id="read-done-btn" onclick="unlockOptions()" class="mt-2 min-h-[48px] px-5 py-2 bg-emerald-500 text-white text-base sm:text-lg font-black rounded-3xl border-b-4 border-emerald-700 shadow-lg active:translate-y-1 transition-all">
+                        ✅ ${_col('Perskaičiau visą tekstą')}
+                    </button>`}
+                    <h2 class="text-lg sm:text-2xl font-black mt-3 mb-2 text-center">❓ ${_col(scene.question)}</h2>
+                    <div class="w-full max-w-md flex flex-col gap-2 sm:gap-3">${optionsHtml}</div>
+                    <div id="feedback" class="min-h-[2rem] mt-3 text-base sm:text-xl font-black text-center opacity-0 transition-opacity"></div>
+                    <div id="scene-actions" class="mt-1"></div>
+                </div>`;
+        }
+
+        function tapWord(idx) {
+            if (state.waiting) return;
+            if (idx !== state.wordsRead) {
+                // Palietė ne tą žodį — švelniai primenam, kuris kitas.
+                playTapSound();
+                const nextEl = document.getElementById('word-' + state.wordsRead);
+                if (nextEl) {
+                    nextEl.classList.remove('bounce-anim');
+                    void nextEl.offsetWidth;
+                    nextEl.classList.add('bounce-anim');
+                }
+                return;
+            }
+            playStepSound(idx);
+            const el = document.getElementById('word-' + idx);
+            if (el) {
+                el.classList.remove('next-word', 'waiting-word');
+                el.classList.add('read-word');
+            }
+            state.wordsRead++;
+            if (state.wordsRead >= sceneWords().length) {
+                unlockOptions();
+                return;
+            }
+            const nextEl = document.getElementById('word-' + state.wordsRead);
+            if (nextEl) {
+                nextEl.classList.remove('waiting-word');
+                nextEl.classList.add('next-word');
+            }
+        }
+
+        function unlockOptions() {
+            if (state.optionsUnlocked) return;
+            state.optionsUnlocked = true;
+            state.optionsOrder.forEach(function (opt, idx) {
+                const btn = document.getElementById('opt-' + idx);
+                if (btn) btn.disabled = false;
+            });
+            const hint = document.getElementById('sweep-hint');
+            if (hint) hint.innerHTML = '🤔 ' + _col('Dabar atsakyk į klausimą');
+            const doneBtn = document.getElementById('read-done-btn');
+            if (doneBtn) doneBtn.remove();
+            playPopSound();
+        }
+
+        function handleAnswer(idx, btn) {
+            if (state.waiting || !state.optionsUnlocked) return;
+            const scene = currentScene();
+            const chosen = state.optionsOrder[idx];
+            const feedback = document.getElementById('feedback');
+
+            if (!chosen.isCorrect) {
+                state.firstTry = false;
+                state.streak = 0;
+                playWrongSound();
+                btn.disabled = true;
+                btn.classList.add('shake-anim');
+                btn.style.backgroundColor = '#fee2e2';
+                btn.style.borderColor = '#f87171';
+                if (feedback) {
+                    feedback.innerHTML = '<span>🕵️ ' + _col('Hmm, ne tas. Perskaityk tekstą dar kartą — iki pat galo!') + '</span>';
+                    feedback.classList.remove('opacity-0');
+                }
+                return;
+            }
+
+            state.waiting = true;
+            if (state.firstTry) {
+                state.score++;
+                state.streak++;
+            }
+            playCorrectSound();
+            btn.style.backgroundColor = '#22c55e';
+            btn.style.borderColor = '#15803d';
+            btn.style.color = '#ffffff';
+            btn.classList.add('bounce-anim');
+            state.optionsOrder.forEach(function (opt, i) {
+                const b = document.getElementById('opt-' + i);
+                if (b) b.disabled = true;
+            });
+            if (scene.clue && state.clues.indexOf(scene.clue) === -1) {
+                state.clues.push(scene.clue);
+            }
+            if (feedback) {
+                feedback.innerHTML = '<span>🎉 ' + _col(scene.praise) + '</span>';
+                feedback.classList.remove('opacity-0');
+            }
+            const actions = document.getElementById('scene-actions');
+            const isLast = state.sceneIndex === SCENES.length - 1;
+            if (actions) {
+                actions.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        ${renderSpeakBtn(scene.text, 'Klausyti istorijos')}
+                        <button onclick="nextScene()" class="min-h-[52px] px-6 py-2 bg-amber-400 text-amber-950 text-lg sm:text-xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 transition-all">
+                            ${isLast ? '🏆 ' + _col('Pabaiga') : '➡️ ' + _col('Toliau')}
+                        </button>
+                    </div>`;
+            }
+        }
+
+        function nextScene() {
+            if (state.sceneIndex >= SCENES.length - 1) {
+                renderEnd();
+            } else {
+                state.sceneIndex++;
+                renderScene();
+            }
+        }
+
+        function renderEnd() {
+            playWinSound();
+            appEl.innerHTML = renderEndScreen({
+                score: state.score,
+                total: SCENES.length,
+                title: 'Byla išspręsta!',
+                restartFn: 'startGame()',
+                restartText: 'Skaityti dar kartą',
+                menuFn: 'renderStartScreen()',
+                menuText: 'Pradžia'
+            });
+            const cluesRow = document.createElement('div');
+            cluesRow.className = 'flex justify-center gap-3 pb-2';
+            cluesRow.innerHTML = renderClues();
+            appEl.appendChild(cluesRow);
+        }
+
+        renderStartScreen();
+    </script>
+</body>
+</html>
