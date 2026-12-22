@@ -59,7 +59,7 @@
     </style>
 </head>
 <body class="h-screen max-h-screen flex items-center justify-center p-2 sm:p-4 overflow-hidden transition-colors duration-200">
-    <div id="app" class="w-full max-w-2xl bg-amber-50/95 backdrop-blur-md rounded-3xl shadow-xl flex flex-col relative border-4 border-amber-300 overflow-hidden max-h-full"></div>
+    <div id="app" class="w-full max-w-2xl bg-amber-50 backdrop-blur-md rounded-3xl shadow-xl flex flex-col relative border-4 border-amber-300 overflow-hidden max-h-full"></div>
 
     <script>
         // Istorija: kiekvienoje scenoje atsakymai prasideda vienodai,
@@ -157,11 +157,59 @@
             }
         ];
 
-        const CLUE_ICONS = ["🔑", "✉️", "🦉", "⭐"];
+
+        const STORY_TORTAS = [
+            { emoji: "🎂🎉", text: "Šiandien Ūlos gimtadienis. Ant stalo stovi didelis tortas.", question: "Kas stovi ant stalo?", options: ["tortas", "tortą", "torto"], correct: 0, clue: null, praise: "Taip! Ant stalo stovi didelis tortas." },
+            { emoji: "🍓🎂", text: "Tortą puošia raudonos braškės. Jos kvepia labai saldžiai.", question: "Kas puošia tortą?", options: ["braškės", "braškė", "braškę"], correct: 0, clue: "🍓", praise: "Raudonos braškės! Pirmas įkaltis." },
+            { emoji: "🍰❓", text: "Ūla išeina į kiemą. Torto gabalėlis dingsta!", question: "Kas dingsta?", options: ["gabalėlis", "gabalėlio", "gabalėlį"], correct: 0, clue: null, praise: "Dingo torto gabalėlis! Kas jį paėmė?" },
+            { emoji: "🐾🚪", text: "Ant grindų matosi mažos pėdutės. Jos veda prie spintos.", question: "Kur veda pėdutės?", options: ["prie spintos", "prie spintą", "prie spinta"], correct: 0, clue: null, praise: "Pėdutės veda prie spintos." },
+            { emoji: "🐱🍰", text: "Spintoje tupi katė Morka. Ant jos ūsų – baltas kremas.", question: "Kas tupi spintoje?", options: ["katė", "katę", "katės"], correct: 0, clue: "🐱", praise: "Katė Morka! Ir kremas ant ūsų." },
+            { emoji: "🐱👀", text: "Morka žiūri į Ūlą. Ji atrodo labai kalta.", question: "Kaip atrodo Morka?", options: ["kalta", "kaltą", "kaltos"], correct: 0, clue: null, praise: "Morka atrodo labai kalta." },
+            { emoji: "😄🐱", text: "Ūla juokiasi ir glosto Morką. Katė murkia garsiai.", question: "Ką glosto Ūla?", options: ["Morką", "Morka", "Morkos"], correct: 0, clue: null, praise: "Ūla glosto Morką. Niekas nepyksta!" },
+            { emoji: "🎂😋", text: "Mama atneša kitą tortą. Šis tortas dar didesnis.", question: "Ką atneša mama?", options: ["tortą", "tortas", "torto"], correct: 0, clue: "🎂", praise: "Kitas tortas – dar didesnis!" },
+            { emoji: "🕯️🎶", text: "Draugai dainuoja „Su gimtadieniu“. Ūla pučia žvakutes.", question: "Ką pučia Ūla?", options: ["žvakutes", "žvakutės", "žvakute"], correct: 0, clue: null, praise: "Ūla pučia žvakutes. Valio!" },
+            { emoji: "🎉🍰", text: "Visi valgo tortą ir juokiasi. Morka gauna mažą gabalėlį.", question: "Ką gauna Morka?", options: ["gabalėlį", "gabalėlis", "gabalėlio"], correct: 0, clue: "🎉", praise: "Byla išspręsta! Morka gavo gabalėlį." }
+        ];
+
+        const STORY_DVIRATIS = [
+            { emoji: "🚲❓", text: "Ryte Ūla nori važiuoti dviračiu. Bet dviratis dingo iš kiemo!", question: "Kas dingo iš kiemo?", options: ["dviratis", "dviratį", "dviračio"], correct: 0, clue: null, praise: "Dingo dviratis! Byla prasideda." },
+            { emoji: "🪖🌿", text: "Ant žolės guli raudonas šalmas. Šalia jo – dideli pėdsakai.", question: "Kas guli ant žolės?", options: ["šalmas", "šalmą", "šalmo"], correct: 0, clue: "🪖", praise: "Raudonas šalmas – pirmas įkaltis." },
+            { emoji: "🐾🚪", text: "Pėdsakai veda prie vartų. Vartai atviri.", question: "Kur veda pėdsakai?", options: ["prie vartų", "prie vartus", "prie vartai"], correct: 0, clue: null, praise: "Pėdsakai veda prie vartų." },
+            { emoji: "🔔🌿", text: "Už vartų Ūla girdi skambutį. Skambutis skamba už krūmų.", question: "Kur skamba skambutis?", options: ["už krūmų", "už krūmus", "už krūmai"], correct: 0, clue: null, praise: "Skambutis skamba už krūmų." },
+            { emoji: "👦🚲", text: "Už krūmų stovi mažas berniukas. Jis laiko Ūlos dviratį.", question: "Ką laiko berniukas?", options: ["dviratį", "dviratis", "dviračio"], correct: 0, clue: "🚲", praise: "Berniukas laiko Ūlos dviratį!" },
+            { emoji: "👦😢", text: "Berniukas sako: „Aš tik norėjau pasivažinėti.“ Jo akys liūdnos.", question: "Kaip atrodo berniuko akys?", options: ["liūdnos", "liūdną", "liūdna"], correct: 0, clue: null, praise: "Jo akys liūdnos. Jis gailisi." },
+            { emoji: "😊🚲", text: "Ūla šypsosi berniukui. „Važiuokime kartu!“ – sako ji.", question: "Ką sako Ūla?", options: ["Važiuokime kartu!", "Važiuokite kartu!", "Važiuojame kartu!"], correct: 0, clue: null, praise: "„Važiuokime kartu!“ – kaip gražu." },
+            { emoji: "🌳🚲", text: "Vaikai važiuoja aplink parką. Vėjas pučia į veidus.", question: "Kur važiuoja vaikai?", options: ["aplink parką", "aplink parko", "aplink parkas"], correct: 0, clue: "🌳", praise: "Vaikai važiuoja aplink parką." },
+            { emoji: "🔔😄", text: "Berniukas juokiasi garsiausiai. Dviratis skamba kaip varpelis.", question: "Kaip skamba dviratis?", options: ["kaip varpelis", "kaip varpelį", "kaip varpelio"], correct: 0, clue: null, praise: "Dviratis skamba kaip varpelis!" },
+            { emoji: "🔒🌙", text: "Vakare dviratis stovi kieme. Ūla užrakina jį spyna.", question: "Kuo Ūla užrakina dviratį?", options: ["spyna", "spyną", "spynos"], correct: 0, clue: "🔒", praise: "Byla išspręsta! Dviratis užrakintas." }
+        ];
+
+        const STORY_JURA = [
+            { emoji: "🌊🍾", text: "Ūla vaikšto prie jūros. Bangos atneša žalią butelį.", question: "Ką atneša bangos?", options: ["butelį", "butelis", "butelio"], correct: 0, clue: null, praise: "Bangos atneša žalią butelį!" },
+            { emoji: "💌🍾", text: "Butelyje guli susuktas laiškas. Laiškas labai senas.", question: "Kas guli butelyje?", options: ["laiškas", "laišką", "laiško"], correct: 0, clue: "💌", praise: "Senas laiškas – pirmas įkaltis." },
+            { emoji: "🪨💰", text: "Laiške parašyta: „Lobis slepiasi po dideliu akmeniu.“", question: "Kur slepiasi lobis?", options: ["po akmeniu", "po akmenį", "po akmuo"], correct: 0, clue: null, praise: "Lobis slepiasi po akmeniu!" },
+            { emoji: "🪨🔦", text: "Ūla ieško didelio akmens. Akmuo stovi prie švyturio.", question: "Kur stovi akmuo?", options: ["prie švyturio", "prie švyturį", "prie švyturys"], correct: 0, clue: "🔦", praise: "Akmuo stovi prie švyturio." },
+            { emoji: "🧰🪨", text: "Po akmeniu Ūla randa skrynelę. Skrynelė užrakinta.", question: "Ką randa Ūla?", options: ["skrynelę", "skrynelė", "skrynelės"], correct: 0, clue: null, praise: "Ūla randa skrynelę!" },
+            { emoji: "🔑🧰", text: "Šalia skrynelės guli mažas raktas. Raktas rūdytas, bet tinka.", question: "Kas guli šalia skrynelės?", options: ["raktas", "raktą", "rakto"], correct: 0, clue: "🔑", praise: "Mažas raktas tinka skrynelei." },
+            { emoji: "🪙✨", text: "Skrynelėje blizga auksinės monetos. Tarp monetų – mėlynas akmenėlis.", question: "Kas blizga skrynelėje?", options: ["monetos", "monetą", "monetų"], correct: 0, clue: null, praise: "Blizga auksinės monetos!" },
+            { emoji: "💎⭐", text: "Akmenėlis šviečia kaip žvaigždė. Ūla laiko jį delne.", question: "Kur Ūla laiko akmenėlį?", options: ["delne", "delną", "delnas"], correct: 0, clue: "💎", praise: "Akmenėlis šviečia Ūlos delne." },
+            { emoji: "🏛️💰", text: "Ūla neša lobį į muziejų. Visi žiūri nustebę.", question: "Kur Ūla neša lobį?", options: ["į muziejų", "į muziejaus", "į muziejus"], correct: 0, clue: null, praise: "Ūla neša lobį į muziejų." },
+            { emoji: "🏅🎉", text: "Muziejuje Ūla gauna medalį. Ant medalio parašyta: „Tikra detektyvė!“", question: "Ką gauna Ūla?", options: ["medalį", "medalis", "medalio"], correct: 0, clue: "🏅", praise: "Byla išspręsta! Ūla gavo medalį." }
+        ];
+
+        const STORIES = [
+            { title: "Dingusi žvaigždė", emoji: "⭐", clues: ["🔑", "✉️", "🦉", "⭐"], scenes: SCENES },
+            { title: "Dingęs tortas", emoji: "🎂", clues: ["🍓", "🐱", "🎂", "🎉"], scenes: STORY_TORTAS },
+            { title: "Dingęs dviratis", emoji: "🚲", clues: ["🪖", "🚲", "🌳", "🔒"], scenes: STORY_DVIRATIS },
+            { title: "Jūros žinutė", emoji: "🌊", clues: ["💌", "🔦", "🔑", "💎", "🏅"], scenes: STORY_JURA }
+        ];
+
+        function clueIcons() { return STORIES[state.storyIndex].clues; }
         // Pirmose scenose žodžius liesti iš eilės būtina, vėliau — tik jei nori.
         const SWEEP_REQUIRED_SCENES = 6;
 
         let state = {
+            storyIndex: 0,
             sceneIndex: 0,
             score: 0,
             streak: 0,
@@ -175,12 +223,13 @@
 
         const appEl = document.getElementById('app');
 
-        function currentScene() { return SCENES[state.sceneIndex]; }
+        function currentStory() { return STORIES[state.storyIndex]; }
+        function currentScene() { return currentStory().scenes[state.sceneIndex]; }
         function sceneWords() { return currentScene().text.split(/\s+/); }
         function sweepRequired() { return state.sceneIndex < SWEEP_REQUIRED_SCENES; }
 
         function renderClues() {
-            return CLUE_ICONS.map(function (icon) {
+            return clueIcons().map(function (icon) {
                 const earned = state.clues.indexOf(icon) !== -1;
                 return '<span class="clue-slot ' + (earned ? 'clue-earned' : 'opacity-30 grayscale') + ' text-2xl sm:text-3xl">' + icon + '</span>';
             }).join('');
@@ -189,6 +238,7 @@
         function renderStartScreen() {
             clearGameTimers();
             state = {
+                storyIndex: state.storyIndex || 0,
                 sceneIndex: 0, score: 0, streak: 0, firstTry: true, waiting: false,
                 wordsRead: 0, optionsUnlocked: false, clues: [], optionsOrder: []
             };
@@ -196,19 +246,22 @@
                 <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
                     <div class="text-6xl sm:text-7xl mb-2 bounce-anim">🔎⭐</div>
                     <h1 class="text-2xl sm:text-4xl font-black mb-2">${_col('Mažoji Detektyvė')}</h1>
-                    <p class="text-base sm:text-xl font-bold opacity-80 mb-1">${_col('Dingusi žvaigždė')}</p>
-                    <p class="text-sm sm:text-base font-bold opacity-70 max-w-md mb-5">
+                    <p class="text-sm sm:text-base font-bold opacity-70 max-w-md mb-4">
                         ${_col('Perskaityk istoriją, paliesk žodžius iš eilės ir atsakyk į klausimą. Surink visus įkalčius!')}
                     </p>
-                    <div class="flex gap-3 mb-6">${renderClues()}</div>
-                    <button onclick="startGame()" class="min-h-[56px] px-8 py-3 bg-amber-400 hover:bg-amber-300 text-amber-950 text-xl sm:text-2xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 active:border-b-2 transition-all">
-                        ▶️ ${_col('Pradėti bylą')}
-                    </button>
+                    <div class="w-full max-w-md flex flex-col gap-2 sm:gap-3">
+                        ${STORIES.map(function (story, idx) {
+                            return '<button onclick="startGame(' + idx + ')" class="min-h-[56px] w-full px-5 py-3 bg-amber-400 text-amber-950 text-lg sm:text-2xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 transition-all text-left">' +
+                                story.emoji + ' ' + _col(story.title) +
+                                '<span class="block text-xs sm:text-sm font-bold opacity-70">' + story.clues.join(' ') + '</span></button>';
+                        }).join('')}
+                    </div>
                 </div>`;
         }
 
-        function startGame() {
+        function startGame(storyIndex) {
             getAudioCtx();
+            if (typeof storyIndex === 'number') state.storyIndex = storyIndex;
             state.sceneIndex = 0;
             state.score = 0;
             state.streak = 0;
@@ -239,7 +292,7 @@
             }).join('');
 
             appEl.innerHTML = `
-                ${renderTopBar({ score: state.score, current: state.sceneIndex + 1, total: SCENES.length, streak: state.streak, theme: 'amber' })}
+                ${renderTopBar({ score: state.score, current: state.sceneIndex + 1, total: currentStory().scenes.length, streak: state.streak, theme: 'amber' })}
                 <div class="flex-1 flex flex-col items-center p-3 sm:p-5 overflow-y-auto">
                     <div class="text-5xl sm:text-6xl my-1 sm:my-2">${scene.emoji}</div>
                     <div class="flex gap-2 mb-2">${renderClues()}</div>
@@ -250,7 +303,7 @@
                         👆 ${_col(sweepRequired() ? 'Paliesk žodžius iš eilės ir perskaityk visą tekstą' : 'Perskaityk visą tekstą — gali liesti žodžius iš eilės')}
                     </p>
                     ${sweepRequired() ? '' : `
-                    <button id="read-done-btn" onclick="unlockOptions()" class="mt-2 min-h-[48px] px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-base sm:text-lg font-black rounded-3xl border-b-4 border-emerald-700 shadow-lg active:translate-y-1 transition-all">
+                    <button id="read-done-btn" onclick="unlockOptions()" class="mt-2 min-h-[48px] px-5 py-2 bg-emerald-500 text-white text-base sm:text-lg font-black rounded-3xl border-b-4 border-emerald-700 shadow-lg active:translate-y-1 transition-all">
                         ✅ ${_col('Perskaičiau visą tekstą')}
                     </button>`}
                     <h2 class="text-lg sm:text-2xl font-black mt-3 mb-2 text-center">❓ ${_col(scene.question)}</h2>
@@ -348,12 +401,12 @@
                 feedback.classList.remove('opacity-0');
             }
             const actions = document.getElementById('scene-actions');
-            const isLast = state.sceneIndex === SCENES.length - 1;
+            const isLast = state.sceneIndex === currentStory().scenes.length - 1;
             if (actions) {
                 actions.innerHTML = `
                     <div class="flex flex-wrap items-center justify-center gap-2">
                         ${renderSpeakBtn(scene.text, 'Klausyti istorijos')}
-                        <button onclick="nextScene()" class="min-h-[52px] px-6 py-2 bg-amber-400 hover:bg-amber-300 text-amber-950 text-lg sm:text-xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 transition-all">
+                        <button onclick="nextScene()" class="min-h-[52px] px-6 py-2 bg-amber-400 text-amber-950 text-lg sm:text-xl font-black rounded-3xl border-b-[6px] border-amber-600 shadow-xl active:translate-y-1 transition-all">
                             ${isLast ? '🏆 ' + _col('Pabaiga') : '➡️ ' + _col('Toliau')}
                         </button>
                     </div>`;
@@ -361,7 +414,7 @@
         }
 
         function nextScene() {
-            if (state.sceneIndex >= SCENES.length - 1) {
+            if (state.sceneIndex >= currentStory().scenes.length - 1) {
                 renderEnd();
             } else {
                 state.sceneIndex++;
@@ -373,15 +426,15 @@
             playWinSound();
             appEl.innerHTML = renderEndScreen({
                 score: state.score,
-                total: SCENES.length,
+                total: currentStory().scenes.length,
                 title: 'Byla išspręsta!',
-                restartFn: 'startGame()',
+                restartFn: 'startGame(' + state.storyIndex + ')',
                 restartText: 'Skaityti dar kartą',
                 menuFn: 'renderStartScreen()',
                 menuText: 'Pradžia'
             });
             const cluesRow = document.createElement('div');
-            cluesRow.className = 'flex justify-center gap-3 pb-4 -mt-2';
+            cluesRow.className = 'flex justify-center gap-3 pb-2';
             cluesRow.innerHTML = renderClues();
             appEl.appendChild(cluesRow);
         }
