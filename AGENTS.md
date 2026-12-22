@@ -83,7 +83,7 @@ For anything beyond trivial text edits, also do a **manual browser check** (see 
 ```
 
 - **Central portal**: [`index.html`](index.html), the categorized hub for all games.
-- **Games (21 mini-games)**: each game lives in its own `<GameName>-main/` folder with one entry HTML file.
+- **Games (26 mini-games)**: each game lives in its own `<GameName>-main/` folder with one entry HTML file.
 - **Casing note**: `RaidziuDelione-main/Index.htm` uses a capital `Index.htm`. All other games use lowercase `index.htm`. **Always keep the exact casing.** macOS is case-insensitive but GitHub Pages is not, so a wrong case breaks only in production.
 
 ### 3.2 Game catalogue
@@ -102,6 +102,7 @@ For anything beyond trivial text edits, also do a **manual browser check** (see 
 | `MokomesRasyti-main` | ✍️ Mokomės Rašyti | `lang` | **React + Babel** |
 | `RaidziuDelione-main` (`Index.htm`) | 🧩 Raidžių Dėlionė | `lang` | Vanilla, own dark toggle |
 | `SkaitymoZaidimas-main` | 📖 Skaitymo Žaidimas | `lang` | **React + Babel** |
+| `Detektyve-main` | 🔎 Mažoji Detektyvė | `lang` | Vanilla |
 | `TrukstaRaides-main` | 🔤 Trūksta Raidės | `lang` | Vanilla |
 | `AtmintiesZaidimas-main` | 🃏 Atminties Žaidimas | `lang` | Vanilla |
 | `ZodziuTvarka-main` | 📐 Žodžių Tvarka | `lang` | Vanilla |
